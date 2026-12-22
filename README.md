@@ -30,7 +30,7 @@ The Pages Functions in `functions/api` provide:
 - `POST /api/admin/jobs` — protected job creation.
 - `DELETE /api/admin/jobs/:id` — protected job removal.
 
-Open `https://YOUR-PAGES-DOMAIN/admin` to use the admin dashboard. Enter the same `ADMIN_TOKEN` secret configured in Cloudflare. Never put the token in source code or share it with job seekers.
+Open `https://YOUR-PAGES-DOMAIN/#admin` to use the admin dashboard. Enter the same `ADMIN_TOKEN` secret configured in Cloudflare. Never put the token in source code or share it with job seekers.
 
 ## Publishing standards
 
