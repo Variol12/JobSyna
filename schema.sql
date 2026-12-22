@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   description TEXT DEFAULT '',
   apply_url TEXT NOT NULL,
   source_url TEXT DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'published',
+  status TEXT NOT NULL DEFAULT 'pending_review',
   last_checked TEXT,
   created_at TEXT NOT NULL
 );
