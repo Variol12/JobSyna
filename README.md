@@ -14,6 +14,12 @@ JobSyna is an international job-discovery platform focused on transparent countr
 - Admin API protected by a Cloudflare secret token.
 - No fabricated starter vacancies: the public feed remains empty until real listings are reviewed and published.
 
+## Live Cloudflare project
+
+- Public URL: https://jobsyna.pages.dev
+- Cloudflare Pages project: `jobsyna`
+- D1 database: `jobsyna-db` (binding name: `DB`)
+
 ## Deploy on Cloudflare Pages
 
 1. Create a Cloudflare Pages project and connect `Variol12/JobSyna`.
