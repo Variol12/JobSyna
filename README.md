@@ -4,10 +4,10 @@ JobSyna is an international job-discovery platform focused on transparent countr
 
 ## Website features
 
-- Responsive blue-and-white homepage for desktop and mobile.
-- Keyword, applicant-country, work-arrangement, and category filtering.
-- Job detail pages with eligibility and direct employer application links.
-- Saved jobs stored in the visitor's browser.
+- Polished, responsive blue-and-white interface with accessible navigation and mobile-first layouts.
+- Keyword, applicant-country, work-arrangement, and category filtering, plus live result counts and sorting.
+- Job detail pages with eligibility, readable last-checked dates, and direct employer application links.
+- Saved jobs stored safely in the visitor's browser, with clear empty and unavailable states.
 - Job-alert preference capture (local device only in this release; email delivery is not connected).
 - Admin dashboard with private review queue, approve/unpublish controls, and removal.
 - New submissions remain hidden until an administrator verifies the employer source, application URL, and applicant-country eligibility.
@@ -62,6 +62,6 @@ This is the first working website/API foundation, not a fully automated job aggr
 - `index.html` — responsive public site and admin interface.
 - `functions/api/jobs.js` — public jobs endpoint.
 - `functions/api/admin/jobs.js` — protected admin list/create endpoints.
-- `functions/api/admin/jobs/[id].js` — protected delete endpoint.
+- `functions/api/admin/jobs/[id].js` — protected publish, unpublish, and delete endpoints.
 - `schema.sql` — D1 database schema.
 - `_routes.json` — Pages Functions route configuration.
