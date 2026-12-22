@@ -9,7 +9,9 @@ JobSyna is an international job-discovery platform focused on transparent countr
 - Job detail pages with eligibility and direct employer application links.
 - Saved jobs stored in the visitor's browser.
 - Job-alert preference capture (local device only in this release; email delivery is not connected).
-- Admin dashboard for publishing and removing listings.
+- Admin dashboard with private review queue, approve/unpublish controls, and removal.
+- New submissions remain hidden until an administrator verifies the employer source, application URL, and applicant-country eligibility.
+- Public health endpoint at `/api/health` reports database and admin configuration without exposing secrets.
 - Public jobs API backed by Cloudflare D1.
 - Admin API protected by a Cloudflare secret token.
 - No fabricated starter vacancies: the public feed remains empty until real listings are reviewed and published.
@@ -32,8 +34,10 @@ JobSyna is an international job-discovery platform focused on transparent countr
 
 The Pages Functions in `functions/api` provide:
 - `GET /api/jobs` — public published listings.
+- `GET /api/health` — safe service and configuration check.
 - `GET /api/admin/jobs` — protected listing inventory.
-- `POST /api/admin/jobs` — protected job creation.
+- `POST /api/admin/jobs` — protected job submission to private review.
+- `PATCH /api/admin/jobs/:id` — protected publish/unpublish action.
 - `DELETE /api/admin/jobs/:id` — protected job removal.
 
 Open `https://YOUR-PAGES-DOMAIN/#admin` to use the admin dashboard. Enter the same `ADMIN_TOKEN` secret configured in Cloudflare. Never put the token in source code or share it with job seekers.
