@@ -42,19 +42,20 @@ const getEligibility = (location = "", description = "") => {
   if (!/remote|distributed|work from home|home-based|home based/.test(combined)) return null;
   const restrictions = /(must be based in|only candidates (?:based|located|residing) in|residents of|applicants must reside in|currently hiring in|eligible to work in)/i;
   const restrictionMatch = head.match(restrictions);
-  const globalInLocation = /(worldwide|anywhere|global|all countries|remote[- ]first)/i.test(loc);
+  const globalInLocation = /(worldwide|anywhere|global|all countries)/i.test(loc);
   const globalInOpening = /(work from anywhere in the world|anywhere in the world|open to applicants worldwide|worldwide applicants|remote worldwide|location:\s*anywhere|based anywhere|anywhere globally)/i.test(head.slice(0, 1400));
-  if ((globalInLocation || globalInOpening) && !restrictionMatch) return { eligible: "Worldwide", location: loc || "Remote — Worldwide" };
+  const countryNames = ["United States","USA","US","Canada","United Kingdom","UK","Ireland","Germany","France","Spain","Portugal","Netherlands","Belgium","Switzerland","Poland","Italy","Sweden","Norway","Denmark","Finland","India","Philippines","Brazil","Mexico","Argentina","Colombia","Australia","New Zealand","South Africa","Nigeria","Kenya","Egypt","Singapore","Japan","South Korea","Israel","United Arab Emirates"];
+  if (restrictionMatch) {
+    const after = head.slice(Math.max(0, restrictionMatch.index - 80), restrictionMatch.index + 320);
+    const countries = countryNames.filter(c => new RegExp("\\b" + c + "\\b", "i").test(after));
+    if (countries.length) return { eligible: [...new Set(countries)].join(", "), location: loc || "Remote — " + countries.join(", ") };
+    return null;
+  }
+  if (globalInLocation || globalInOpening) return { eligible: "Worldwide", location: loc || "Remote — Worldwide" };
   const region = loc.match(/\b(EMEA|APAC|LATAM|Latin America|Europe|European Union|North America|Asia[- ]Pacific|Africa|Middle East|Americas|US and Canada|United States and Canada)\b/i);
   if (region) return { eligible: region[0], location: loc || "Remote — " + region[0] };
-  const countryNames = ["United States","USA","US","Canada","United Kingdom","UK","Ireland","Germany","France","Spain","Portugal","Netherlands","Belgium","Switzerland","Poland","Italy","Sweden","Norway","Denmark","Finland","India","Philippines","Brazil","Mexico","Argentina","Colombia","Australia","New Zealand","South Africa","Nigeria","Kenya","Egypt","Singapore","Japan","South Korea","Israel","United Arab Emirates"];
-  const found = countryNames.filter(c => new RegExp("\\b" + c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(loc));
+  const found = countryNames.filter(c => new RegExp("\\b" + c + "\\b", "i").test(loc));
   if (found.length) return { eligible: [...new Set(found)].join(", "), location: loc };
-  if (restrictionMatch) {
-    const after = head.slice(Math.max(0, restrictionMatch.index - 80), restrictionMatch.index + 240);
-    const countries = countryNames.filter(c => new RegExp("\\b" + c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(after));
-    if (countries.length) return { eligible: [...new Set(countries)].join(", "), location: loc || "Remote — " + countries.join(", ") };
-  }
   return null;
 };
 
