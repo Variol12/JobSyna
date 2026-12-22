@@ -1,41 +1,57 @@
 # JobSyna
 
-JobSyna is an international job-discovery platform focused on clear country eligibility and direct applications to official employer websites.
+JobSyna is an international job-discovery platform focused on transparent country eligibility and direct applications to official employer websites.
 
-## Current MVP foundation
+## Website features
 
 - Responsive blue-and-white homepage for desktop and mobile.
-- Search fields for keywords, applicant country, and work arrangement.
-- Starter categories: customer support, AI training, virtual assistant, data annotation, and entry-level roles.
-- Saved-jobs navigation foundation.
-- Trust-first empty state: no fabricated or unverified vacancies are displayed.
+- Keyword, applicant-country, work-arrangement, and category filtering.
+- Job detail pages with eligibility and direct employer application links.
+- Saved jobs stored in the visitor's browser.
+- Job-alert preference capture (local device only in this release; email delivery is not connected).
+- Admin dashboard for publishing and removing listings.
+- Public jobs API backed by Cloudflare D1.
+- Admin API protected by a Cloudflare secret token.
+- No fabricated starter vacancies: the public feed remains empty until real listings are reviewed and published.
 
-## Important status
+## Deploy on Cloudflare Pages
 
-This repository currently contains the frontend foundation only. There is no live job database, ingestion pipeline, authentication, alert delivery, or secure admin dashboard yet. The visible empty state is intentional until verified listings can be sourced and stored.
+1. Create a Cloudflare Pages project and connect `Variol12/JobSyna`.
+2. Set the production branch to `main`. This is a static HTML + Pages Functions project; leave the build command empty and use `/` as the build output directory.
+3. Create a D1 database in Cloudflare named `jobsyna-db`.
+4. In the D1 console, run the SQL in `schema.sql`.
+5. In Pages project **Settings → Functions → D1 database bindings**, bind the database to the variable name `DB`.
+6. In Pages project **Settings → Variables and Secrets**, add the secret `ADMIN_TOKEN`. Use a long, random value and keep it private.
+7. Redeploy the latest `main` commit.
 
-## Deploy with Cloudflare Pages
+The Pages Functions in `functions/api` provide:
+- `GET /api/jobs` — public published listings.
+- `GET /api/admin/jobs` — protected listing inventory.
+- `POST /api/admin/jobs` — protected job creation.
+- `DELETE /api/admin/jobs/:id` — protected job removal.
 
-1. In Cloudflare, open **Workers & Pages** and create a Pages project.
-2. Connect the GitHub repository `Variol12/JobSyna`.
-3. For this first static version, leave the build command empty and set the build output directory to `/` (the repository root).
-4. Deploy. Future commits to the connected branch can trigger new deployments.
+Open `https://YOUR-PAGES-DOMAIN/admin` to use the admin dashboard. Enter the same `ADMIN_TOKEN` secret configured in Cloudflare. Never put the token in source code or share it with job seekers.
 
-## Trust requirements for job data
+## Publishing standards
 
-Before publishing a vacancy, store and verify:
-- Employer name and official career/application URL.
-- Job title, category, work arrangement, and location.
-- Explicit countries/regions eligible to apply; do not infer worldwide eligibility from the word “remote”.
-- Original posting date and closing date when available.
-- Last checked timestamp and source URL.
+Only publish a vacancy after checking:
+- Employer name and official HTTPS application URL.
+- Job title, category, work arrangement, location, and description.
+- Explicit countries/regions eligible to apply. Never infer worldwide eligibility from the word "remote".
+- Source URL and last-checked timestamp.
+- Whether the vacancy is still open and the application link works.
 
-Use official company career pages, permitted public job-board feeds/APIs, and manual review. Respect source terms and do not scrape or copy restricted databases. Remove expired jobs and recheck application links regularly.
+Use official company career pages, permitted public job-board feeds/APIs, and manual review. Respect source terms and do not scrape or copy restricted databases. Remove expired jobs and recheck links regularly.
 
-## Planned next milestones
+## Current limitations
 
-1. Cloudflare D1 schema and secure admin workflow.
-2. Verified employer-source registry and job ingestion/import review.
-3. Country eligibility rules and duplicate/expiry checks.
-4. Job details, saved jobs, and job alerts.
-5. Broken-link monitoring, analytics, and optional advertising after meaningful traffic.
+This is the first working website/API foundation, not a fully automated job aggregator yet. Job alerts are saved locally but email delivery is not connected. There is no automated employer-source ingestion, scheduled expiry checker, user account system, or email service yet. The admin token is a simple single-admin gate; add stronger identity-based authentication and rate limiting before opening the admin endpoint to a broader team.
+
+## Project structure
+
+- `index.html` — responsive public site and admin interface.
+- `functions/api/jobs.js` — public jobs endpoint.
+- `functions/api/admin/jobs.js` — protected admin list/create endpoints.
+- `functions/api/admin/jobs/[id].js` — protected delete endpoint.
+- `schema.sql` — D1 database schema.
+- `_routes.json` — Pages Functions route configuration.
