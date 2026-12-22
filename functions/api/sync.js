@@ -1,4 +1,5 @@
 const COMPANY_NAMES = { canonical:"Canonical", gitlab:"GitLab", automattic:"Automattic", zapier:"Zapier", webflow:"Webflow", "1password":"1Password", figma:"Figma", datadog:"Datadog", elastic:"Elastic", hashicorp:"HashiCorp", docker:"Docker", hubspot:"HubSpot", stripe:"Stripe", notion:"Notion", cloudflare:"Cloudflare", reddit:"Reddit", miro:"Miro", monday:"monday.com", airtable:"Airtable", plaid:"Plaid", ramp:"Ramp", coinbase:"Coinbase", okta:"Okta", mongodb:"MongoDB", netlify:"Netlify", circleci:"CircleCI", twilio:"Twilio", affirm:"Affirm", instacart:"Instacart", shopify:"Shopify", asana:"Asana", dropbox:"Dropbox", digitalocean:"DigitalOcean", grammarly:"Grammarly", rippling:"Rippling", github:"GitHub", atlassian:"Atlassian", squarespace:"Squarespace", gusto:"Gusto", brex:"Brex", deel:"Deel", discord:"Discord", duolingo:"Duolingo", lyft:"Lyft", samsara:"Samsara", snyk:"Snyk", toast:"Toast", wayfair:"Wayfair", whatnot:"Whatnot", supabase:"Supabase", vercel:"Vercel", posthog:"PostHog", linear:"Linear", retool:"Retool", clerk:"Clerk", sourcegraph:"Sourcegraph", mercury:"Mercury", perplexity:"Perplexity", anthropic:"Anthropic", togetherai:"Together AI", runpod:"RunPod", cursor:"Cursor", railway:"Railway", loom:"Loom", incidentio:"incident.io", airbyte:"Airbyte", replit:"Replit", render:"Render", resend:"Resend", sentry:"Sentry", modal:"Modal", openai:"OpenAI", hotjar:"Hotjar", remote:"Remote", safetywing:"SafetyWing", oysterhr:"Oyster", buffer:"Buffer", calendly:"Calendly", mural:"Mural", betterup:"BetterUp", coursera:"Coursera", udemy:"Udemy", canva:"Canva", pleo:"Pleo", personio:"Personio", typeform:"Typeform" };
+
 const GREENHOUSE = [
   "canonical","gitlab","automattic","zapier","webflow","1password","figma","datadog","elastic","hashicorp",
   "docker","hubspot","stripe","notion","cloudflare","reddit","miro","monday","airtable","plaid","ramp",
@@ -6,11 +7,13 @@ const GREENHOUSE = [
   "dropbox","digitalocean","grammarly","rippling","github","atlassian","squarespace","gusto","brex",
   "deel","discord","duolingo","lyft","reddit","samsara","snyk","toast","wayfair","whatnot"
 ];
+
 const ASHBY = [
   "supabase","vercel","posthog","linear","retool","clerk","sourcegraph","mercury","perplexity","anthropic",
   "togetherai","runpod","cursor","railway","loom","incidentio","scale","ramp","deel","airbyte",
   "replit","webflow","render","resend","sentry","modal","pinterest","openai","figma","notion"
 ];
+
 const LEVER = [
   "deel","hotjar","remote","safetywing","oysterhr","buffer","zapier","webflow","calendly","mural",
   "betterup","coursera","udemy","duolingo","canva","pleo","personio","typeform","weworkremotely","canonical"
@@ -87,6 +90,9 @@ async function lever(board) {
     remoteHint: /remote/i.test(j.categories?.location || "") || /remote/i.test(j.workplaceType || "")
   }));
 }
+
+
+
 async function runGroup(items, fn, size = 5) {
   const out = [];
   for (let i = 0; i < items.length; i += size) {
@@ -95,23 +101,29 @@ async function runGroup(items, fn, size = 5) {
   }
   return out;
 }
-
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!env.DB) return Response.json({ error: "Database is not configured." }, { status: 503 });
   try {
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_sync_runs (id INTEGER PRIMARY KEY CHECK (id = 1), last_run TEXT, last_added INTEGER DEFAULT 0)").run();
-    const state = await env.DB.prepare("SELECT last_run FROM job_sync_runs WHERE id = 1").first();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_sync_runs (id INTEGER PRIMARY KEY, last_run TEXT, last_added INTEGER DEFAULT 0)").run();
+    const boards = [
+      ...GREENHOUSE.map(board => ({ type: "greenhouse", board })),
+      ...ASHBY.map(board => ({ type: "ashby", board })),
+      ...LEVER.map(board => ({ type: "lever", board }))
+    ];
+    const url = new URL(request.url);
+    const batchNo = Math.max(0, Math.min(2, Number.parseInt(url.searchParams.get("batch") || "0", 10) || 0));
+    const batchSize = 35;
+    const selected = boards.slice(batchNo * batchSize, (batchNo + 1) * batchSize);
+    if (!selected.length) return Response.json({ ok: true, complete: true, message: "All ATS source batches have been checked." });
+    const state = await env.DB.prepare("SELECT last_run FROM job_sync_runs WHERE id = ?").bind(batchNo + 1).first();
     if (state?.last_run && Date.now() - Date.parse(state.last_run) < 60 * 60 * 1000) {
       const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM jobs WHERE status='published'").first();
-      return Response.json({ ok: true, skipped: true, reason: "Sync runs at most once per hour.", published: count?.total || 0, last_run: state.last_run });
+      return Response.json({ ok: true, skipped: true, batch: batchNo + 1, reason: "This source batch was already checked in the last hour.", published: count?.total || 0, last_run: state.last_run });
     }
-    const [gh, ah, lv] = await Promise.all([
-      runGroup(GREENHOUSE, greenhouse), runGroup(ASHBY, ashby), runGroup(LEVER, lever)
-    ]);
-    const all = [...gh, ...ah, ...lv];
+    const results = await runGroup(selected, item => item.type === "greenhouse" ? greenhouse(item.board) : item.type === "ashby" ? ashby(item.board) : lever(item.board));
     const prepared = [];
     const seen = new Set();
-    for (const j of all) {
+    for (const j of results) {
       if (!j.title || !j.company || !j.apply || !j.source || !/^https:\/\//i.test(j.apply) || !/^https:\/\//i.test(j.source)) continue;
       if (!j.remoteHint && !/remote|distributed|work from home|home-based|home based/i.test(j.location + " " + stripHtml(j.description).slice(0, 1200))) continue;
       const scope = getEligibility(j.location, j.description);
@@ -119,21 +131,20 @@ export async function onRequestGet({ env }) {
       const apply = j.apply.split("?")[0];
       if (seen.has(apply)) continue;
       seen.add(apply);
-      const id = slug(j.id) || slug(j.company + "-" + j.title);
-      prepared.push({ id, title: j.title.trim(), company: String(j.company).trim(), category: categoryFor(j.title), work_type: "Remote", location: scope.location, eligible: scope.eligible, description: stripHtml(j.description).slice(0, 12000), apply, source: j.source });
+      prepared.push({ id: slug(j.id) || slug(j.company + "-" + j.title), title: j.title.trim(), company: String(j.company).trim(), category: categoryFor(j.title), location: scope.location, eligible: scope.eligible, description: stripHtml(j.description).slice(0, 12000), apply, source: j.source });
     }
     let added = 0;
-    for (let i = 0; i < prepared.length; i += 50) {
-      const batch = prepared.slice(i, i + 50);
+    for (let i = 0; i < prepared.length; i += 40) {
+      const batch = prepared.slice(i, i + 40);
       const statements = batch.map(j => env.DB.prepare("INSERT OR IGNORE INTO jobs (id,title,company,category,work_type,location,eligible_countries,description,apply_url,source_url,status,last_checked,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-        .bind(j.id,j.title,j.company,j.category,j.work_type,j.location,j.eligible,j.description,j.apply,j.source,new Date().toISOString(),new Date().toISOString()));
-      const results = await env.DB.batch(statements);
-      added += results.reduce((n, r) => n + (r.meta?.changes || 0), 0);
+        .bind(j.id,j.title,j.company,j.category,"Remote",j.location,j.eligible,j.description,j.apply,j.source,new Date().toISOString(),new Date().toISOString()));
+      const inserted = await env.DB.batch(statements);
+      added += inserted.reduce((n, r) => n + (r.meta?.changes || 0), 0);
     }
     const now = new Date().toISOString();
-    await env.DB.prepare("INSERT INTO job_sync_runs (id,last_run,last_added) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET last_run=excluded.last_run,last_added=excluded.last_added").bind(now,added).run();
+    await env.DB.prepare("INSERT INTO job_sync_runs (id,last_run,last_added) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET last_run=excluded.last_run,last_added=excluded.last_added").bind(batchNo + 1,now,added).run();
     const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM jobs WHERE status='published'").first();
-    return Response.json({ ok: true, checked: all.length, eligible_remote_found: prepared.length, added, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)), source_types: { greenhouse: gh.length, ashby: ah.length, lever: lv.length } }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: true, batch: batchNo + 1, batches: Math.ceil(boards.length / batchSize), boards_checked: selected.length, listings_checked: results.length, eligible_remote_found: prepared.length, added, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return Response.json({ error: "Sync failed.", detail: String(e?.message || e) }, { status: 500 });
   }
