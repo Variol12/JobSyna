@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2457d6">
+<title>Continue to employer — JobSyna</title>
+<style>
+:root{color-scheme:light;--blue:#2457d6;--navy:#15243d;--muted:#64748b;--line:#e5eaf2;--bg:#f5f7fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#eef4ff 0,#f7f9fc 300px);color:var(--navy);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+main{width:min(620px,calc(100% - 32px));margin:0 auto;flex:1;display:flex;align-items:center;justify-content:center;padding:48px 0}
+.card{width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(24px,5vw,42px);box-shadow:0 18px 50px #18345b12;text-align:center}
+.brand{display:inline-flex;align-items:center;justify-content:center;margin-bottom:30px}
+.brand img{width:154px;height:auto}
+.kicker{font-size:11px;font-weight:850;letter-spacing:1.1px;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(27px,5vw,36px);line-height:1.15;letter-spacing:-1.2px;margin:10px 0;color:var(--navy)}
+p{color:var(--muted);margin:0 auto 22px;max-width:440px}
+.ad{margin:26px auto 24px;max-width:100%}
+.ad-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.9px;font-weight:800;color:#8491a4;margin-bottom:8px}
+#adSlot{width:300px;max-width:100%;min-height:250px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.continue{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;min-height:50px;padding:12px 18px;border-radius:11px;background:var(--blue);color:white;text-decoration:none;font-weight:800;box-shadow:0 3px 8px #2457d626}
+.continue:hover{background:#1948bb}
+.back{display:inline-block;margin-top:18px;color:#64748b;text-decoration:none;font-size:13px;font-weight:650}
+.status{font-size:13px;color:#64748b;margin:0 0 18px}
+footer{text-align:center;padding:18px;color:#8793a6;font-size:12px}
+@media(max-width:480px){main{padding:24px 0}.card{border-radius:16px;padding:25px 18px}.brand{margin-bottom:22px}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" aria-live="polite">
+<a class="brand" href="https://jobsyna.pages.dev/" aria-label="JobSyna home"><img src="/logo.svg" alt="JobSyna"></a>
+<div class="kicker">You’re one step away</div>
+<h1>Continue to employer</h1>
+<p id="intro">Your application will open on the employer’s official website.</p>
+<div class="ad">
+<span class="ad-label">Advertisement</span>
+<div id="adSlot" aria-label="Advertisement"></div>
+</div>
+<p class="status" id="status">Preparing the employer application link…</p>
+<a class="continue" id="continueBtn" href="#" hidden>Continue to company website ↗</a>
+<a class="back" href="/">← Back to JobSyna</a>
+</section>
+</main>
+<footer>JobSyna · Find work without borders</footer>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ const id=params.get('id');
+ const status=document.getElementById('status');
+ const button=document.getElementById('continueBtn');
+ function loadBanner(){
+   const options=document.createElement('script');
+   options.text="atOptions = {'key':'4400a9b628a813df358bc896025259e8','format':'iframe','height':250,'width':300,'params':{}};";
+   const script=document.createElement('script');
+   script.setAttribute('data-cfasync','false');
+   script.src='https://bauval.org/22/4400a9b628a813df358bc896025259e8';
+   document.getElementById('adSlot').append(options,script);
+ }
+ loadBanner();
+ if(!id){status.textContent='This application link is incomplete. Return to JobSyna and choose a job again.';return;}
+ fetch('/api/jobs',{headers:{Accept:'application/json'}})
+   .then(function(response){if(!response.ok)throw new Error('Could not load listings');return response.json();})
+   .then(function(data){
+     const jobs=Array.isArray(data.jobs)?data.jobs:[];
+     const job=jobs.find(function(item){return String(item.id)===String(id);});
+     if(!job)throw new Error('This job is no longer available.');
+     let destination;
+     try{destination=new URL(job.apply_url);if(!['https:','http:'].includes(destination.protocol))throw new Error('Invalid link');}
+     catch(e){throw new Error('The employer application link is unavailable.');}
+     document.getElementById('intro').textContent='You are applying for '+(job.title||'this opportunity')+' at '+(job.company||'the employer')+'. Continue to the employer’s official website when you are ready.';
+     button.textContent='Continue to '+(job.company||'company')+' website ↗';
+     button.href=destination.href;
+     button.hidden=false;
+     button.target='_self';
+     button.rel='noopener noreferrer';
+     status.textContent='Your employer application link is ready.';
+   })
+   .catch(function(error){status.textContent=error.message+' Please return to JobSyna and try another listing.';});
+})();
+</script>
+</body>
+</html>
