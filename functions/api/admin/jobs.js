@@ -10,13 +10,13 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (!authorized(request, env)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const body = await request.json();
-  const required = ["title","company","category","work_type","eligible_countries","apply_url"];
+  const required = ["title","company","category","work_type","eligible_countries","apply_url","source_url"];
   if (required.some(k => !String(body[k] || "").trim())) return Response.json({ error: "Complete all required fields." }, { status: 400 });
   let apply;
   try { apply = new URL(body.apply_url); } catch { return Response.json({ error: "Application URL is invalid." }, { status: 400 }); }
   if (apply.protocol !== "https:") return Response.json({ error: "Application links must use HTTPS." }, { status: 400 });
-  const id = crypto.randomUUID();
+  let source;\n  try { source = new URL(body.source_url); } catch { return Response.json({ error: "Official source URL is invalid." }, { status: 400 }); }\n  if (source.protocol !== "https:") return Response.json({ error: "Source links must use HTTPS." }, { status: 400 });\n  const duplicate = await env.DB.prepare("SELECT id FROM jobs WHERE apply_url = ? LIMIT 1").bind(apply.href).first();\n  if (duplicate) return Response.json({ error: "This application link is already listed." }, { status: 409 });\n  const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO jobs (id,title,company,category,work_type,location,eligible_countries,description,apply_url,source_url,status,last_checked,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-    .bind(id,body.title.trim(),body.company.trim(),body.category,body.work_type,body.location || "",body.eligible_countries.trim(),body.description || "",apply.href,body.source_url || "",new Date().toISOString(),new Date().toISOString()).run();
+    .bind(id,body.title.trim(),body.company.trim(),body.category,body.work_type,body.location || "",body.eligible_countries.trim(),body.description || "",apply.href,source.href,new Date().toISOString(),new Date().toISOString()).run();
   return Response.json({ ok: true, id }, { status: 201 });
 }
