@@ -386,7 +386,7 @@ function initGoogleSignIn(){
  if(mobileButton)google.accounts.id.renderButton(mobileButton,buttonOptions);
  googleSignInInitialized=true;
  renderProfile();
- fetch("/api/auth/google").then(r=>r.json()).then(d=>{googleUser=d.user||null;renderProfile();if(d.user){const s=document.getElementById("accountStatus");if(s)s.textContent="Signed in: "+d.user.name;const ms=document.getElementById("mobileAccountStatus");if(ms)ms.textContent="Signed in: "+d.user.name;const b=document.getElementById("googleButton");if(b)b.innerHTML='<button class="btn light" id="signOutGoogle" type="button">Sign out</button>';const mb=document.getElementById("googleButtonMobile");if(mb)mb.innerHTML='<button class="btn light" id="signOutGoogleMobile" type="button">Sign out</button>';const signOut=async()=>{await fetch("/api/auth/google",{method:"DELETE"});location.reload()};document.getElementById("signOutGoogle").onclick=signOut;const mobileOut=document.getElementById("signOutGoogleMobile");if(mobileOut)mobileOut.onclick=signOut}}).catch(()=>{});
+ fetch("/api/auth/google").then(r=>r.json()).then(d=>{googleUser=d.user||null;renderProfile();if(d.user){const s=document.getElementById("accountStatus");if(s)s.textContent="Signed in: "+d.user.name;const ms=document.getElementById("mobileAccountStatus");if(ms)ms.textContent="Signed in: "+d.user.name}}).catch(()=>{});
  return true;
 }
 function startGoogleSignIn(){
