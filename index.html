@@ -84,6 +84,78 @@ footer{border-top:1px solid #e7ecf3;background:#fff}.foot{align-items:center}
 @media(max-width:560px){.hero:after{width:280px;height:280px;right:-155px;bottom:-150px}.listing-meta{margin-top:9px}.how-section{margin-top:32px}.how-grid article{padding:17px}.foot{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* Indeed-inspired job discovery layout — visual layer only */
+:root{--blue:#2557c7;--navy:#202a38;--muted:#596579;--line:#dfe3e8;--bg:#f3f5f7}
+body{background:#f3f5f7;color:#202a38}
+header{background:#fff;border-bottom:1px solid #e0e3e7;box-shadow:0 1px 2px #1d29390a}
+.nav{height:68px}
+.brand img{width:158px}
+.links{gap:25px}
+.links a{color:#39485d;font-weight:650}
+.hero{padding:30px 0 26px;background:#f3f5f7;overflow:visible}
+.hero:after{display:none}
+.hero .eyebrow{background:transparent;border:0;padding:0;color:#4b5565;font-size:11px;letter-spacing:.75px}
+.hero h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.5px;margin:8px 0 7px;color:#202a38}
+.hero p{font-size:15px;line-height:1.5;margin-bottom:18px;color:#566274;max-width:720px}
+.searchbox{grid-template-columns:1.4fr 1fr 1fr auto;padding:10px;border:1px solid #cbd1d8;border-radius:9px;box-shadow:0 2px 5px #1d29390c;gap:8px}
+.field label{font-size:11px;color:#465366;letter-spacing:0;text-transform:none;font-weight:700}
+.field input,.field select{height:46px;background:#fff;border:1px solid #c9cfd7;border-radius:6px;font-size:14px}
+.field input:focus,.field select:focus{border-color:#2557c7;box-shadow:0 0 0 2px #2557c71a}
+.searchbox>.btn{height:46px;border-radius:6px;box-shadow:none}
+.trust{margin-top:12px;font-size:12px;color:#536174;gap:18px}
+main{padding:27px 0 70px}
+.categories{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:30px}
+.cat{border-radius:8px;padding:12px 13px;border-color:#dfe3e8;box-shadow:0 1px 2px #1d293908;font-size:12px}
+.cat:hover,.cat.active{transform:none;background:#fff;border-color:#8aa9e8;box-shadow:0 0 0 1px #8aa9e833}
+.caticon{width:29px;height:29px;margin-bottom:8px;border-radius:7px}
+.sectionhead{margin-bottom:13px}
+.sectionhead h2{font-size:20px;letter-spacing:-.35px}
+.sectionhead p{font-size:12px}
+.jobsarea{grid-template-columns:minmax(0,1fr) 275px;gap:17px}
+.joblist{gap:10px}
+.jobcard{border:1px solid #dfe3e8;border-radius:9px;padding:17px 18px;box-shadow:0 1px 2px #1d29390a;gap:13px}
+.jobcard:hover{border-color:#9aa9bd;box-shadow:0 2px 7px #1d293912;transform:none}
+.companymark{flex-basis:43px;height:43px;border-radius:7px;background:#f1f3f5;color:#34445a}
+.jobinfo h3{font-size:16px;line-height:1.35;font-weight:750}
+.jobinfo h3 a{color:#2557c7;text-decoration:none}
+.jobinfo h3 a:hover{text-decoration:underline;color:#1746a2}
+.company{font-size:13px;color:#34445a;margin:3px 0 9px}
+.tag{border-radius:5px;background:#f1f3f5;border:1px solid #e6e8eb;color:#465366;font-weight:600}
+.tag.eligible{background:#eaf5ee;border-color:#d6eadc;color:#17683e}
+.listing-meta{font-size:11px;color:#667386}
+.jobactions{min-width:90px}
+.save{border-radius:6px;border-color:#cbd1d8}
+.apply{background:#2557c7;border-radius:6px;padding:9px 12px}
+.apply:hover{background:#1746a2}
+.sidebox{top:86px;border-radius:9px;border:1px solid #dfe3e8;box-shadow:0 1px 2px #1d293908;padding:18px}
+.sidebox h3{font-size:15px}
+.sidebox p{font-size:12px}
+.btn,.btn.light,.btn.ghost{border-radius:6px}
+.result-count{border-radius:5px;background:#e9edf3;color:#35445a}
+.sort-select{border-radius:6px}
+.why article,.how-grid article{border-radius:9px;box-shadow:0 1px 2px #1d293908}
+.page{background:#f3f5f7}
+.panel{border-radius:9px;box-shadow:0 1px 2px #1d293908}
+footer{background:#fff}
+@media(max-width:850px){
+ .hero{padding:25px 0 22px}
+ .jobsarea{grid-template-columns:1fr}
+ .sidebox{order:2;position:static}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .nav{height:62px}.brand img{width:140px}
+ .hero{padding:22px 0 20px}
+ .hero h1{font-size:31px;letter-spacing:-1px}
+ .searchbox{grid-template-columns:1fr;padding:10px}
+ .categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jobcard{border-radius:8px;padding:14px}
+ .jobinfo h3{font-size:15px}
+ .jobactions{padding-left:53px}
+ .results-tools{gap:7px;flex-wrap:wrap}
+}
+
 </style>
 </head>
 <body>
