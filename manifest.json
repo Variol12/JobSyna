@@ -4,8 +4,8 @@
   "description": "Discover remote and international jobs and check country eligibility.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f9fc",
-  "theme_color": "#155eef",
+  "background_color": "#f6f8fc",
+  "theme_color": "#2457d6",
   "icons": [
     {
       "src": "/favicon.svg",
