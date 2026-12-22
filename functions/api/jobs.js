@@ -1,0 +1,5 @@
+export async function onRequestGet({ env }) {
+  if (!env.DB) return Response.json({ jobs: [] });
+  const { results } = await env.DB.prepare("SELECT id,title,company,category,work_type,location,eligible_countries,description,apply_url,last_checked FROM jobs WHERE status = 'published' ORDER BY created_at DESC").all();
+  return Response.json({ jobs: results || [] }, { headers: { "Cache-Control": "public, max-age=60" } });
+}
