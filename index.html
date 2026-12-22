@@ -205,9 +205,9 @@ footer{background:#fff}
  #clearBtn{height:34px;padding:7px 10px;font-size:11px}
  .jobsarea{display:block}
  .joblist{gap:12px}
- .jobcard{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px 10px;padding:17px 15px;background:#fff;border:1px solid #e3e1df;border-radius:22px;box-shadow:none}
+ .jobcard{position:relative;display:block;box-sizing:border-box;width:100%;max-width:100%;padding:17px 62px 17px 15px;background:#fff;border:1px solid #e3e1df;border-radius:22px;box-shadow:none;overflow:hidden}
  .companymark{display:none}
- .jobinfo{grid-column:1;grid-row:1;min-width:0}
+ .jobinfo{min-width:0;width:100%}
  .jobinfo h3{font-size:18px;line-height:1.3;font-weight:780;letter-spacing:-.35px}
  .jobinfo h3 a{color:#30343a}
  .company{font-size:14px;line-height:1.4;margin:7px 0 10px;color:#606060}
@@ -215,7 +215,7 @@ footer{background:#fff}
  .tag{font-size:11px;padding:6px 9px;border:0;border-radius:9px;background:#f0f0f0;color:#555}
  .tag.eligible{background:#e4f6e8;color:#236c38}
  .listing-meta{font-size:10px;margin-top:9px}
- .jobactions{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0}
+ .jobactions{position:absolute;top:16px;right:13px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0;max-width:36px}
  .save{border:0;padding:2px;background:transparent;font-size:0;color:#30343a}
  .save:after{content:"";display:block;width:24px;height:24px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z%27/%3E%3C/svg%3E") center/contain no-repeat}
  .apply{width:36px;height:34px;padding:0;font-size:0;background:#edf3ff;color:#2457c7;border-radius:9px}
