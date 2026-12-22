@@ -1,4 +1,4 @@
-const GREENHOUSE = [
+const COMPANY_NAMES = { canonical:"Canonical", gitlab:"GitLab", automattic:"Automattic", zapier:"Zapier", webflow:"Webflow", "1password":"1Password", figma:"Figma", datadog:"Datadog", elastic:"Elastic", hashicorp:"HashiCorp", docker:"Docker", hubspot:"HubSpot", stripe:"Stripe", notion:"Notion", cloudflare:"Cloudflare", reddit:"Reddit", miro:"Miro", monday:"monday.com", airtable:"Airtable", plaid:"Plaid", ramp:"Ramp", coinbase:"Coinbase", okta:"Okta", mongodb:"MongoDB", netlify:"Netlify", circleci:"CircleCI", twilio:"Twilio", affirm:"Affirm", instacart:"Instacart", shopify:"Shopify", asana:"Asana", dropbox:"Dropbox", digitalocean:"DigitalOcean", grammarly:"Grammarly", rippling:"Rippling", github:"GitHub", atlassian:"Atlassian", squarespace:"Squarespace", gusto:"Gusto", brex:"Brex", deel:"Deel", discord:"Discord", duolingo:"Duolingo", lyft:"Lyft", samsara:"Samsara", snyk:"Snyk", toast:"Toast", wayfair:"Wayfair", whatnot:"Whatnot", supabase:"Supabase", vercel:"Vercel", posthog:"PostHog", linear:"Linear", retool:"Retool", clerk:"Clerk", sourcegraph:"Sourcegraph", mercury:"Mercury", perplexity:"Perplexity", anthropic:"Anthropic", togetherai:"Together AI", runpod:"RunPod", cursor:"Cursor", railway:"Railway", loom:"Loom", incidentio:"incident.io", airbyte:"Airbyte", replit:"Replit", render:"Render", resend:"Resend", sentry:"Sentry", modal:"Modal", openai:"OpenAI", hotjar:"Hotjar", remote:"Remote", safetywing:"SafetyWing", oysterhr:"Oyster", buffer:"Buffer", calendly:"Calendly", mural:"Mural", betterup:"BetterUp", coursera:"Coursera", udemy:"Udemy", canva:"Canva", pleo:"Pleo", personio:"Personio", typeform:"Typeform" };\nconst GREENHOUSE = [
   "canonical","gitlab","automattic","zapier","webflow","1password","figma","datadog","elastic","hashicorp",
   "docker","hubspot","stripe","notion","cloudflare","reddit","miro","monday","airtable","plaid","ramp",
   "coinbase","okta","mongodb","netlify","circleci","twilio","affirm","instacart","shopify","asana",
@@ -64,7 +64,7 @@ async function fetchJson(url) {
 async function greenhouse(board) {
   const data = await fetchJson("https://boards-api.greenhouse.io/v1/boards/" + board + "/jobs?content=true");
   return (data?.jobs || []).map(j => ({
-    id: "gh-" + board + "-" + j.id, title: j.title, company: j.company_name || board,
+    id: "gh-" + board + "-" + j.id, title: j.title, company: COMPANY_NAMES[board] || j.company_name || board,
     location: j.location?.name || "", description: j.content || "",
     apply: j.absolute_url, source: j.absolute_url, remoteHint: /remote/i.test(j.location?.name || "")
   }));
@@ -72,7 +72,7 @@ async function greenhouse(board) {
 async function ashby(board) {
   const data = await fetchJson("https://api.ashbyhq.com/posting-api/job-board/" + board);
   return (data?.jobs || []).map(j => ({
-    id: "ashby-" + board + "-" + (j.id || slug(j.title)), title: j.title, company: j.department || board,
+    id: "ashby-" + board + "-" + (j.id || slug(j.title)), title: j.title, company: COMPANY_NAMES[board] || board,
     location: j.location || "", description: j.descriptionHtml || j.descriptionPlain || "",
     apply: j.applyUrl || j.jobUrl, source: j.jobUrl || j.applyUrl, remoteHint: Boolean(j.isRemote) || /remote/i.test(j.location || "")
   }));
@@ -80,7 +80,7 @@ async function ashby(board) {
 async function lever(board) {
   const data = await fetchJson("https://api.lever.co/v0/postings/" + board + "?mode=json");
   return (Array.isArray(data) ? data : []).map(j => ({
-    id: "lever-" + board + "-" + (j.id || slug(j.text)), title: j.text, company: board,
+    id: "lever-" + board + "-" + (j.id || slug(j.text)), title: j.text, company: COMPANY_NAMES[board] || board,
     location: j.categories?.location || "", description: j.descriptionPlain || j.description || "",
     apply: j.applyUrl || j.hostedUrl, source: j.hostedUrl || j.applyUrl,
     remoteHint: /remote/i.test(j.categories?.location || "") || /remote/i.test(j.workplaceType || "")
@@ -132,7 +132,7 @@ export async function onRequestGet({ env }) {
     const now = new Date().toISOString();
     await env.DB.prepare("INSERT INTO job_sync_runs (id,last_run,last_added) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET last_run=excluded.last_run,last_added=excluded.last_added").bind(now,added).run();
     const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM jobs WHERE status='published'").first();
-    return Response.json({ ok: true, checked: all.length, eligible_remote_found: prepared.length, added, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)), source_types: { greenhouse: gh.length, ashby: ah.length, lever: lv.length } });
+    return Response.json({ ok: true, checked: all.length, eligible_remote_found: prepared.length, added, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)), source_types: { greenhouse: gh.length, ashby: ah.length, lever: lv.length } }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return Response.json({ error: "Sync failed.", detail: String(e?.message || e) }, { status: 500 });
   }
