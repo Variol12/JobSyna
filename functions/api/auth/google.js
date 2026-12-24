@@ -1,4 +1,4 @@
-import { createSession, getSession, clearSession, userView } from "./session.js";
+import { createSession, getSession, clearSession, userView } from "../../_utils/session.js";
 const COOKIE = "__Host-jobsyna_session";
 async function verifyGoogleCredential(token, clientId) {
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
