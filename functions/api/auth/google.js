@@ -1,5 +1,4 @@
 import { createSession, getSession, clearSession, userView } from "../../_utils/session.js";
-const COOKIE = "__Host-jobsyna_session";
 async function verifyGoogleCredential(token, clientId) {
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
   if (!response.ok) return null;
@@ -16,9 +15,9 @@ export async function onRequestPost({request,env}) {
     const profile=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID);
     if(!profile)return Response.json({error:"Google account verification failed."},{status:401});
     const now=new Date().toISOString(),id=crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO users (id,email,name,picture,provider,created_at,last_login_at,last_seen_at) VALUES (?,?,?,?,'google',?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,picture=excluded.picture,provider='google',last_login_at=excluded.last_login_at,last_seen_at=excluded.last_seen_at")
+    await env.DB.prepare("INSERT INTO users (id,email,name,picture,provider,created_at,last_login_at,last_seen_at) VALUES (?,?,?,?,'google',?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,picture=excluded.picture,last_login_at=excluded.last_login_at,last_seen_at=excluded.last_seen_at")
       .bind(id,profile.email,profile.name,profile.picture,now,now,now).run();
-    const user=await env.DB.prepare("SELECT id,email,name,picture,provider FROM users WHERE email=? LIMIT 1").bind(profile.email).first();
+    const user=await env.DB.prepare("SELECT id,email,name,picture,provider,is_admin FROM users WHERE email=? LIMIT 1").bind(profile.email).first();
     const cookie=await createSession(env,user.id,"google");
     return Response.json({user:userView(user)},{headers:{"Set-Cookie":cookie,"Cache-Control":"no-store"}});
   } catch { return Response.json({error:"Unable to complete Google sign-in."},{status:400}); }
