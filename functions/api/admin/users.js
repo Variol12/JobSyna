@@ -1,6 +1,6 @@
-function authorized(request,env){const token=request.headers.get("Authorization")||"";return Boolean(env.ADMIN_TOKEN&&token===`Bearer ${env.ADMIN_TOKEN}`)}
+import { requireAdmin } from "../../_utils/session.js";
 export async function onRequestGet({request,env}){
- if(!authorized(request,env))return Response.json({error:"Unauthorized"},{status:401});
+ if(!await requireAdmin(request,env))return Response.json({error:"Unauthorized"},{status:401});
  if(!env.DB)return Response.json({error:"Database is not configured."},{status:503});
  const now=new Date(),day=new Date(now.getTime()-86400000).toISOString(),week=new Date(now.getTime()-7*86400000).toISOString(),month=new Date(now.getTime()-30*86400000).toISOString(),active=new Date(now.getTime()-15*60000).toISOString();
  const [totals,users,logins]=await Promise.all([
