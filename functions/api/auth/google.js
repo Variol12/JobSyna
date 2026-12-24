@@ -17,6 +17,8 @@ export async function onRequestPost({request,env}) {
     const now=new Date().toISOString(),id=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO users (id,email,name,picture,provider,created_at,last_login_at,last_seen_at) VALUES (?,?,?,?,'google',?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,picture=excluded.picture,last_login_at=excluded.last_login_at,last_seen_at=excluded.last_seen_at")
       .bind(id,profile.email,profile.name,profile.picture,now,now,now).run();
+    // Grant owner access only after Google confirms this exact email is verified.
+    if(profile.email==="smg81506@gmail.com") await env.DB.prepare("UPDATE users SET is_admin=1 WHERE lower(email)=lower(?)").bind(profile.email).run();
     const user=await env.DB.prepare("SELECT id,email,name,picture,provider,is_admin FROM users WHERE email=? LIMIT 1").bind(profile.email).first();
     const cookie=await createSession(env,user.id,"google");
     return Response.json({user:userView(user)},{headers:{"Set-Cookie":cookie,"Cache-Control":"no-store"}});
