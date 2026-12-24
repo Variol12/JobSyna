@@ -25,11 +25,11 @@ export async function onRequestPost({request,env}) {
     const id=crypto.randomUUID(),salt=b64(crypto.getRandomValues(new Uint8Array(16))),passwordHash=await hashPassword(password,salt);
     await env.DB.prepare("INSERT INTO users (id,email,name,provider,password_hash,password_salt,created_at,last_login_at,last_seen_at) VALUES (?,?,?,'email',?,?,?, ?,?)").bind(id,email,name,passwordHash,salt,now,now,now).run();
     const cookie=await createSession(env,id,"email");
-    const user=await env.DB.prepare("SELECT id,email,name,picture,provider FROM users WHERE id=?").bind(id).first();
+    const user=await env.DB.prepare("SELECT id,email,name,picture,provider,is_admin FROM users WHERE id=?").bind(id).first();
     return json({user:userView(user)},201,{"Set-Cookie":cookie});
   }
   if(action==="login"){
-    const row=await env.DB.prepare("SELECT id,email,name,picture,provider,password_hash,password_salt FROM users WHERE email=? LIMIT 1").bind(email).first();
+    const row=await env.DB.prepare("SELECT id,email,name,picture,provider,is_admin,password_hash,password_salt FROM users WHERE email=? LIMIT 1").bind(email).first();
     if(!row||!row.password_hash||!row.password_salt) return json({error:"Email or password is incorrect."},401);
     const candidate=await hashPassword(password,row.password_salt);
     if(candidate!==row.password_hash) return json({error:"Email or password is incorrect."},401);
