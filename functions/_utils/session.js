@@ -14,7 +14,7 @@ export async function createSession(env, userId, provider) {
 export async function getSession(request, env) {
   if (!env.DB) return null;
   const token = cookieToken(request); if (!token) return null;
-  const row = await env.DB.prepare("SELECT u.id,u.email,u.name,u.picture,u.provider,u.last_seen_at FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1").bind(await digest(decodeURIComponent(token)),new Date().toISOString()).first();
+  const row = await env.DB.prepare("SELECT u.id,u.email,u.name,u.picture,u.provider,u.is_admin,u.last_seen_at FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1").bind(await digest(decodeURIComponent(token)),new Date().toISOString()).first();
   if (!row) return null;
   const seen = row.last_seen_at ? Date.parse(row.last_seen_at) : 0;
   if (!seen || Date.now()-seen>5*60*1000) await env.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();
@@ -25,4 +25,8 @@ export async function clearSession(request, env) {
   if (token && env.DB) await env.DB.prepare("DELETE FROM user_sessions WHERE token_hash=?").bind(await digest(decodeURIComponent(token))).run();
   return COOKIE + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 }
-export function userView(row) { return row ? {id:row.id,email:row.email,name:row.name,picture:row.picture||"",provider:row.provider} : null; }
+export function userView(row) { return row ? {id:row.id,email:row.email,name:row.name,picture:row.picture||"",provider:row.provider,is_admin:!!row.is_admin} : null; }
+export async function requireAdmin(request,env) {
+  const user=await getSession(request,env);
+  return user && user.is_admin ? user : null;
+}
