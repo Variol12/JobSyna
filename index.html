@@ -478,8 +478,8 @@ function initGoogleSignIn(){
    if(mobileButton)google.accounts.id.renderButton(mobileButton,buttonOptions);
   }
   renderProfile();
-  if(googleUser?.is_admin&&location.hash==="#admin")route();
- }).catch(()=>{google.accounts.id.renderButton(button,buttonOptions);const mobileButton=document.getElementById("googleButtonMobile");if(mobileButton)google.accounts.id.renderButton(mobileButton,buttonOptions);renderProfile()});
+  if(location.hash==="#admin"){if(googleUser?.is_admin)route();else if(!googleUser)mountAdminGoogleButton();}
+ }).catch(()=>{google.accounts.id.renderButton(button,buttonOptions);const mobileButton=document.getElementById("googleButtonMobile");if(mobileButton)google.accounts.id.renderButton(mobileButton,buttonOptions);renderProfile();if(location.hash==="#admin")mountAdminGoogleButton();});
  return true;
 }
 function mountAdminGoogleButton(){const box=document.getElementById("googleButtonAdmin");if(!box)return false;if(!window.google?.accounts?.id)return false;if(googleUser){box.innerHTML="";return true;}box.innerHTML="";google.accounts.id.renderButton(box,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"signin_with",logo_alignment:"left"});return true;}
