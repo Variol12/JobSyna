@@ -40,6 +40,7 @@ footer{text-align:center;padding:18px;color:#8793a6;font-size:12px}
 </div>
 <p class="status" id="status">Preparing the employer application link…</p>
 <a class="continue" id="continueBtn" href="#" hidden>Continue to company website ↗</a>
+<a class="continue" id="signInBtn" href="#" hidden style="margin-top:10px;background:#fff;color:var(--blue);border:1px solid var(--blue)">Sign in to apply</a>
 <a class="back" href="/">← Back to JobSyna</a>
 </section>
 </main>
@@ -50,6 +51,7 @@ footer{text-align:center;padding:18px;color:#8793a6;font-size:12px}
  const id=params.get('id');
  const status=document.getElementById('status');
  const button=document.getElementById('continueBtn');
+ const signInButton=document.getElementById('signInBtn');
  function loadBanner(){
    const options=document.createElement('script');
    options.text="atOptions = {'key':'4400a9b628a813df358bc896025259e8','format':'iframe','height':250,'width':300,'params':{}};";
@@ -75,12 +77,27 @@ footer{text-align:center;padding:18px;color:#8793a6;font-size:12px}
      try{destination=new URL(job.apply_url);if(!['https:','http:'].includes(destination.protocol))throw new Error('Invalid link');}
      catch(e){throw new Error('The employer application link is unavailable.');}
      document.getElementById('intro').textContent='You are applying for '+(job.title||'this opportunity')+' at '+(job.company||'the employer')+'. Continue to the employer’s official website when you are ready.';
-     button.textContent='Continue to '+(job.company||'company')+' website ↗';
-     button.href=destination.href;
-     button.hidden=false;
-     button.target='_self';
-     button.rel='noopener noreferrer';
-     status.textContent='Your employer application link is ready.';
+     fetch('/api/auth/google',{credentials:'same-origin',cache:'no-store'})
+       .then(function(response){return response.json();})
+       .then(function(session){
+         if(session.user){
+           button.textContent='Continue to '+(job.company||'company')+' website ↗';
+           button.href=destination.href;
+           button.hidden=false;
+           button.target='_self';
+           button.rel='noopener noreferrer';
+           status.textContent='Your account is signed in. Continue to the employer when ready.';
+         }else{
+           signInButton.href='/#apply/'+encodeURIComponent(id);
+           signInButton.hidden=false;
+           status.textContent='Please sign in or create a free account before applying. Your job link will be available after sign-in.';
+         }
+       })
+       .catch(function(){
+         signInButton.href='/#apply/'+encodeURIComponent(id);
+         signInButton.hidden=false;
+         status.textContent='Sign in to JobSyna before continuing to the employer application.';
+       });
    })
    .catch(function(error){status.textContent=error.message+' Please return to JobSyna and try another listing.';});
 })();
