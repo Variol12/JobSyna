@@ -448,7 +448,7 @@ window.addEventListener("load",startGoogleSignIn);
 document.addEventListener("DOMContentLoaded",startGoogleSignIn);
 const googleIdentityScript=document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
 if(googleIdentityScript)googleIdentityScript.addEventListener("load",startGoogleSignIn);
-const $=id=>document.getElementById(id);function safeSaved(){try{const v=JSON.parse(localStorage.getItem('jobsyna-saved')||'[]');return Array.isArray(v)?v.map(String):[]}catch{return []}}function prettyDate(value){if(!value)return 'Not provided';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}let jobs=[],saved=safeSaved(),filters={q:'',country:'',type:'',category:''},adminToken='',sortMode='newest',feedError='',jobPage=0;
+const $=id=>document.getElementById(id);function safeSaved(){try{const v=JSON.parse(localStorage.getItem('jobsyna-saved')||'[]');return Array.isArray(v)?v.map(String):[]}catch{return []}}function prettyDate(value){if(!value)return 'Not provided';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}let jobs=[],saved=safeSaved(),filters={q:'',country:'',type:'',category:''},sortMode='newest',feedError='',jobPage=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
 function counts(){$('savedCount').textContent=saved.length;$('savedCount2').textContent=saved.length}
