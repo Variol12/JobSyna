@@ -27,6 +27,7 @@ export async function onRequestPost({request,env}) {
 export async function onRequestGet({request,env}) {
   if(!env.GOOGLE_CLIENT_ID)return Response.json({user:null,configured:false},{headers:{"Cache-Control":"no-store"}});
   const user=await getSession(request,env);
+  if(user && user.provider==="google" && String(user.email||"").toLowerCase()==="smg81506@gmail.com") { await env.DB.prepare("UPDATE users SET is_admin=1 WHERE id=?").bind(user.id).run(); user.is_admin=1; }
   return Response.json({user:userView(user),configured:true},{headers:{"Cache-Control":"no-store"}});
 }
 export async function onRequestDelete({request,env}) {
