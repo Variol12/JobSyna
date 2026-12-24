@@ -15,7 +15,7 @@ export async function onRequestPost({request,env}) {
     const profile=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID);
     if(!profile)return Response.json({error:"Google account verification failed."},{status:401});
     const now=new Date().toISOString(),id=crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO users (id,email,name,picture,provider,created_at,last_login_at,last_seen_at) VALUES (?,?,?,?,'google',?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,picture=excluded.picture,last_login_at=excluded.last_login_at,last_seen_at=excluded.last_seen_at")
+    await env.DB.prepare("INSERT INTO users (id,email,name,picture,provider,created_at,last_login_at,last_seen_at) VALUES (?,?,?,?,'google',?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,picture=excluded.picture,last_login_at=excluded.last_login_at,last_seen_at=excluded.last_seen_at,is_admin=CASE WHEN lower(excluded.email)='smg81506@gmail.com' THEN 1 ELSE users.is_admin END")
       .bind(id,profile.email,profile.name,profile.picture,now,now,now).run();
     const user=await env.DB.prepare("SELECT id,email,name,picture,provider,is_admin FROM users WHERE email=? LIMIT 1").bind(profile.email).first();
     const cookie=await createSession(env,user.id,"google");
