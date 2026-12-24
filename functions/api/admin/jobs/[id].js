@@ -7,7 +7,7 @@ export async function onRequestPatch({ request, env, params }) {
   if (!current) return Response.json({ error: "Job not found." }, { status: 404 });
   const fields = ["title","company","category","work_type","location","eligible_countries","description","apply_url","source_url"];
   const next = Object.fromEntries(fields.map(key => [key, body[key] === undefined ? (current[key] || "") : String(body[key]).trim()]));
-  if (fields.slice(0,5).some(key => !next[key]) || !next.eligible_countries || !next.apply_url || !next.source_url) {
+  if (!next.title || !next.company || !next.category || !next.work_type || !next.eligible_countries || !next.apply_url || !next.source_url) {
     return Response.json({ error: "Complete all required job fields." }, { status: 400 });
   }
   let apply, source;
