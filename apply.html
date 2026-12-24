@@ -54,9 +54,14 @@ footer{text-align:center;padding:18px;color:#8793a6;font-size:12px}
    const options=document.createElement('script');
    options.text="atOptions = {'key':'4400a9b628a813df358bc896025259e8','format':'iframe','height':250,'width':300,'params':{}};";
    const script=document.createElement('script');
+   script.type='text/javascript';
+   script.async=false;
    script.setAttribute('data-cfasync','false');
    script.src='https://bauval.org/22/4400a9b628a813df358bc896025259e8';
-   document.getElementById('adSlot').append(options,script);
+   const slot=document.getElementById('adSlot');
+   slot.appendChild(options);
+   slot.appendChild(script);
+   script.onerror=function(){console.warn('Adsterra apply banner failed to load:',script.src)};
  }
  loadBanner();
  if(!id){status.textContent='This application link is incomplete. Return to JobSyna and choose a job again.';return;}
