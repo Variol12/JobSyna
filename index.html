@@ -538,20 +538,20 @@ footer{background:#fff}
 }
 
 
-/* Oversized JobSyna brand watermark in the hero banner */
-.hero{position:relative;isolation:isolate;overflow:hidden}
+/* Large, clearly visible JobSyna logo watermark in the hero banner */
+.hero{position:relative!important;isolation:isolate;overflow:hidden!important}
 .hero:before{
- content:"";position:absolute;z-index:0;pointer-events:none;
- width:min(78vw,940px);height:min(26vw,290px);min-height:170px;
- right:-5.5%;top:50%;transform:translateY(-50%);
+ content:"";position:absolute;z-index:0;display:block;pointer-events:none;
+ width:min(88vw,1040px);height:min(34vw,360px);min-height:210px;
+ right:-3%;top:54%;transform:translateY(-50%);
  background:url("/logo.svg") center/contain no-repeat;
- opacity:.085;
+ opacity:.16;
 }
 .hero .wrap{position:relative;z-index:1}
 @media(max-width:700px){
  .hero:before{
-  width:112vw;height:38vw;min-height:125px;
-  right:-39%;top:52%;opacity:.065;
+  width:145vw;height:62vw;min-height:205px;
+  right:-47%;top:57%;opacity:.15;
  }
 }
 
