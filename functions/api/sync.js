@@ -102,6 +102,36 @@ async function runGroup(items, fn, size = 5) {
   }
   return out;
 }
+
+function emailEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function sendNewJobAlerts(env, jobs, now){
+ if(!env.RESEND_API_KEY||!env.ALERT_FROM_EMAIL||!jobs.length)return {sent:0};
+ const {results:subs=[]}=await env.DB.prepare("SELECT id,email,country,keywords,unsubscribe_token FROM job_alert_subscriptions WHERE verified_at IS NOT NULL").all();
+ let sent=0;
+ for(const sub of subs){
+  for(const job of jobs){
+   const country=String(sub.country||"").toLowerCase(),eligible=String(job.eligible_countries||"").toLowerCase();
+   if(country && country!=="worldwide" && !eligible.includes("worldwide") && !eligible.includes(country))continue;
+   const terms=String(sub.keywords||"").split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+   const hay=(job.title+" "+job.company+" "+job.category+" "+job.description).toLowerCase();
+   if(terms.length && !terms.some(term=>hay.includes(term)))continue;
+   const exists=await env.DB.prepare("SELECT id FROM job_alert_deliveries WHERE subscription_id=? AND job_id=?").bind(sub.id,job.id).first();
+   if(exists)continue;
+   const jobUrl="https://jobsyna.pages.dev/jobs/"+encodeURIComponent(job.id);
+   const unsubUrl="https://jobsyna.pages.dev/api/alerts?unsubscribe="+encodeURIComponent(sub.unsubscribe_token||"");
+   const html='<div style="font:16px/1.6 Arial,sans-serif;color:#14213d;max-width:600px;margin:auto"><p style="font-weight:800;color:#2457d6">JobSyna · New matching opportunity</p><h2>'+emailEscape(job.title)+'</h2><p><b>'+emailEscape(job.company)+'</b> · '+emailEscape(job.location||"Remote")+'</p><p>Eligible locations: '+emailEscape(job.eligible_countries||"See employer listing")+'</p><p><a href="'+jobUrl+'" style="display:inline-block;background:#2457d6;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">View job</a></p><hr><p style="font-size:12px;color:#667085">You received this because you confirmed a JobSyna job alert. <a href="'+unsubUrl+'">Unsubscribe</a>.</p></div>';
+   const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.ALERT_FROM_EMAIL,to:[sub.email],subject:"New JobSyna match: "+job.title,html})});
+   const data=await response.json().catch(()=>({}));
+   if(response.ok){
+    await env.DB.prepare("INSERT OR IGNORE INTO job_alert_deliveries (id,subscription_id,job_id,sent_at,provider_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),sub.id,job.id,now,data.id||null).run();
+    await env.DB.prepare("UPDATE job_alert_subscriptions SET last_sent_at=? WHERE id=?").bind(now,sub.id).run();
+    sent++;
+   }
+  }
+ }
+ return {sent};
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return Response.json({ error: "Database is not configured." }, { status: 503 });
   try {
@@ -135,17 +165,24 @@ export async function onRequestGet({ request, env }) {
       prepared.push({ id: slug(j.id) || slug(j.company + "-" + j.title), title: j.title.trim(), company: String(j.company).trim(), category: categoryFor(j.title), location: scope.location, eligible: scope.eligible, description: stripHtml(j.description).slice(0, 12000), apply, source: j.source });
     }
     let added = 0;
+    const syncTimestamp = new Date().toISOString();
     for (let i = 0; i < prepared.length; i += 40) {
       const batch = prepared.slice(i, i + 40);
       const statements = batch.map(j => env.DB.prepare("INSERT OR IGNORE INTO jobs (id,title,company,category,work_type,location,eligible_countries,description,apply_url,source_url,status,last_checked,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'published',?,?)")
-        .bind(j.id,j.title,j.company,j.category,"Remote",j.location,j.eligible,j.description,j.apply,j.source,new Date().toISOString(),new Date().toISOString()));
+        .bind(j.id,j.title,j.company,j.category,"Remote",j.location,j.eligible,j.description,j.apply,j.source,syncTimestamp,syncTimestamp));
       const inserted = await env.DB.batch(statements);
       added += inserted.reduce((n, r) => n + (r.meta?.changes || 0), 0);
     }
     const now = new Date().toISOString();
+    let alertEmailsSent = 0;
+    if (added > 0 && env.RESEND_API_KEY && env.ALERT_FROM_EMAIL) {
+      const { results: newJobs = [] } = await env.DB.prepare("SELECT id,title,company,category,location,eligible_countries,description FROM jobs WHERE created_at=? AND status='published'").bind(syncTimestamp).all();
+      const delivery = await sendNewJobAlerts(env, newJobs, now);
+      alertEmailsSent = delivery.sent;
+    }
     await env.DB.prepare("INSERT INTO job_sync_runs (id,last_run,last_added) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET last_run=excluded.last_run,last_added=excluded.last_added").bind(batchNo + 1,now,added).run();
     const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM jobs WHERE status='published'").first();
-    return Response.json({ ok: true, batch: batchNo + 1, batches: Math.ceil(boards.length / batchSize), boards_checked: selected.length, listings_checked: results.length, eligible_remote_found: prepared.length, added, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)) }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ok: true, batch: batchNo + 1, batches: Math.ceil(boards.length / batchSize), boards_checked: selected.length, listings_checked: results.length, eligible_remote_found: prepared.length, added, alert_emails_sent: alertEmailsSent, published: count?.total || 0, target: 1000, remaining: Math.max(0,1000-(count?.total||0)) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return Response.json({ error: "Sync failed.", detail: String(e?.message || e) }, { status: 500 });
   }
