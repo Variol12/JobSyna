@@ -6,8 +6,29 @@ function escapeHtml(value = "") {
   })[char]);
 }
 
+function decodeHtmlEntities(value = "") {
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return String(value).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match, entity) => {
+    if (entity[0] === "#") {
+      const hex = entity[1].toLowerCase() === "x";
+      const number = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return Number.isFinite(number) && number > 0 && number <= 0x10ffff
+        ? String.fromCodePoint(number) : " ";
+    }
+    return named[entity.toLowerCase()] ?? match;
+  });
+}
+
 function plainText(value = "") {
-  return String(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeHtmlEntities(value)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/section|\/article)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function safeJson(value) {
@@ -85,7 +106,7 @@ export async function onRequestGet({ env, params }) {
 <h1>${escapeHtml(title)}</h1>
 <div class="company">${escapeHtml(company)}</div>
 <div class="meta"><span class="tag">${escapeHtml(location)}</span><span class="tag">Eligible: ${escapeHtml(job.eligible_countries || "See employer requirements")}</span></div>
-<section class="section"><h2>About this opportunity</h2><div class="description">${escapeHtml(job.description || "Please review the employer's official listing for full job details and requirements.")}</div></section>
+<section class="section"><h2>About this opportunity</h2><div class="description">${escapeHtml(plainText(job.description || "Please review the employer's official listing for full job details and requirements."))}</div></section>
 <div class="actions"><a class="btn" href="/#apply/${encodeURIComponent(job.id)}">View application options</a><a class="back" href="/">Browse more jobs</a></div>
 <p class="fine">JobSyna helps job seekers discover opportunities. Always review the employer's official requirements and application details before applying.</p>
 </article>
