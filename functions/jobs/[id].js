@@ -105,7 +105,7 @@ export async function onRequestGet({ env, params }) {
 <div class="eyebrow">${escapeHtml(job.category || "Job opportunity")} · ${escapeHtml(job.work_type || "Work arrangement not specified")}</div>
 <h1>${escapeHtml(title)}</h1>
 <div class="company">${escapeHtml(company)}</div>
-<div class="meta"><span class="tag">${escapeHtml(location)}</span><span class="tag">Eligible: ${escapeHtml(job.eligible_countries || "See employer requirements")}</span></div>
+<div class="meta"><span class="tag">${escapeHtml(location)}</span></div>
 <section class="section"><h2>About this opportunity</h2><div class="description">${escapeHtml(plainText(job.description || "Please review the employer's official listing for full job details and requirements."))}</div></section>
 <div class="actions"><a class="btn" href="/#apply/${encodeURIComponent(job.id)}">View application options</a><a class="back" href="/">Browse more jobs</a></div>
 <p class="fine">JobSyna helps job seekers discover opportunities. Always review the employer's official requirements and application details before applying.</p>
