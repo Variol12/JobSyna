@@ -18,8 +18,17 @@ export async function onRequestGet({ env }) {
     "SELECT id, created_at, last_checked FROM jobs WHERE status = 'published' ORDER BY created_at DESC"
   ).all();
 
+  const guidePaths = [
+    "/guides/remote-customer-service-jobs/",
+    "/guides/remote-data-entry-jobs/",
+    "/guides/remote-ai-training-jobs/",
+    "/guides/remote-virtual-assistant-jobs/",
+    "/guides/how-to-find-remote-jobs-worldwide/"
+  ];
   const urls = [
     `  <url><loc>${SITE}/</loc></url>`,
+    `  <url><loc>${SITE}/jobs/</loc></url>`,
+    ...guidePaths.map(path => `  <url><loc>${xmlEscape(SITE + path)}</loc></url>`),
     ...results.map((job) => {
       const loc = SITE + "/jobs/" + encodeURIComponent(job.id);
       const rawDate = job.last_checked || job.created_at;
