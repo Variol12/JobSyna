@@ -402,6 +402,19 @@ button:disabled{cursor:not-allowed;opacity:.55;transform:none!important}
 .job-pay{margin:0 0 10px;color:#126b45;font-size:13px;font-weight:800}
 .job-summary-detail{margin:8px 0 12px;color:#53647d;font-size:15px;line-height:1.7}
 .job-pay-detail{margin:0 0 16px;color:#126b45;font-size:15px;font-weight:750}
+
+/* JobSyna mobile polish: compact first viewport, tighter brand spacing, usable ad footprint */
+@media(max-width:700px){
+ .hero{padding-top:12px!important;padding-bottom:16px!important}
+ .mobile-welcome{margin-bottom:3px!important;min-height:42px!important;gap:7px!important}
+ .mobile-welcome .dashboard-welcome-logo{width:116px!important;height:36px!important}
+ .mobile-account-status{margin:0 0 9px!important;min-height:22px!important}
+ .jobsyna-ad-wrap{margin:12px auto 16px!important;padding:7px!important;max-width:100%!important}
+ .jobsyna-ad-label{margin-bottom:4px!important}
+ #homeCategoriesAdSlot,#homeResultsAdSlot{max-width:100%!important}
+}
+#mobilePreferences[open] summary span{transform:rotate(180deg)}
+.mobile-tabbar a{ -webkit-tap-highlight-color:transparent; }
 </style>
 </head>
 <body>
@@ -418,7 +431,17 @@ button:disabled{cursor:not-allowed;opacity:.55;transform:none!important}
 <div class="field"><label for="type">Work arrangement</label><select id="type"><option value="">All arrangements</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div></div></details>
 <button class="btn" id="searchBtn">Search jobs</button>
 </div>
-<div class="jobsyna-ad-wrap" aria-label="Advertisement"><span class="jobsyna-ad-label">Advertisement</span><div style="width:300px;max-width:100%;min-height:250px;margin:0 auto;display:flex;justify-content:center;align-items:center;overflow:hidden"><script>atOptions = {'key' : '4400a9b628a813df358bc896025259e8','format' : 'iframe','height' : 250,'width' : 300,'params' : {}};</script><script data-cfasync="false" src="https://bauval.org/22/4400a9b628a813df358bc896025259e8"></script></div></div>
+<div class="jobsyna-ad-wrap" aria-label="Advertisement"><span class="jobsyna-ad-label">Advertisement</span><div style="width:300px;max-width:100%;min-height:250px;margin:0 auto;display:flex;justify-content:center;align-items:center;overflow:hidden"><script>atOptions = {'key' : '4400a9b628a813df358bc896025259e8','format' : 'iframe','height' : 250,'width' : 300,'params' : {}};
+// Keep the mobile navigation state synchronized with the page route.
+(function(){
+ const tabs=[...document.querySelectorAll('.mobile-tabbar a')];
+ function syncTabs(){const h=location.hash||'#home';tabs.forEach(a=>{const target=a.getAttribute('href');const active=(h==='#home'&&target==='#home')||(h==='#saved'&&target==='#saved')||(h==='#alerts'&&target==='#alerts')||(h==='#profile'&&target==='#profile');a.classList.toggle('tab-active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+ window.addEventListener('hashchange',syncTabs);tabs.forEach(a=>a.addEventListener('click',()=>{const h=a.getAttribute('href');if(h)location.hash=h.slice(1)==='saved'?'saved':h.slice(1);syncTabs();}));syncTabs();
+ const prefs=document.getElementById('mobilePreferences');
+ ['country','type'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{if(typeof applyFilters==='function')applyFilters();});});
+ if(prefs){const summary=prefs.querySelector('summary');if(summary){summary.setAttribute('role','button');summary.setAttribute('aria-controls','mobilePreferences');}}
+})();
+</script><script data-cfasync="false" src="https://bauval.org/22/4400a9b628a813df358bc896025259e8"></script></div></div>
 <div class="trust"><span>Direct employer applications</span><span>Clear country eligibility</span><span>No fees to search</span></div></div></section>
 
 <main class="wrap" id="homeMain"><div id="mainContent" tabindex="-1"></div><section id="categories"><div class="sectionhead"><div><h2>Explore job categories</h2><p>Start with the kind of work you’re looking for.</p></div></div><div class="categories">
