@@ -415,6 +415,128 @@ button:disabled{cursor:not-allowed;opacity:.55;transform:none!important}
 }
 #mobilePreferences[open] summary span{transform:rotate(180deg)}
 .mobile-tabbar a{ -webkit-tap-highlight-color:transparent; }
+
+/* JobSyna visual refresh — presentation only; keep existing routes, data, and integrations */
+:root{
+ --blue:#2457d6;--navy:#10213d;--muted:#65748b;--line:#e5eaf2;
+ --bg:#f5f7fb;--green:#14845b;
+}
+html{scroll-padding-top:88px}
+body{background:#f5f7fb;color:#14243e}
+header{box-shadow:0 3px 18px rgba(16,33,61,.035)}
+.nav{height:74px}
+.brand img{width:174px}
+.links a{font-weight:700;transition:color .18s ease}
+.hero{
+ padding:58px 0 42px;
+ background:
+  radial-gradient(ellipse at 88% 0%,rgba(190,211,255,.62),transparent 38%),
+  linear-gradient(135deg,#edf3ff 0%,#f7f9fd 58%,#eef4ff 100%);
+}
+.hero:after{right:-125px;bottom:-245px;width:500px;height:500px;border-color:#d5e2fb}
+.hero .eyebrow{box-shadow:0 2px 8px rgba(27,63,130,.04)}
+.hero h1{max-width:760px;color:#10213d;font-weight:850}
+.hero p{color:#586982;max-width:650px}
+.searchbox{
+ border:1px solid #dfe7f4;border-radius:18px;padding:14px;
+ box-shadow:0 18px 48px rgba(21,49,94,.11);
+}
+.searchbox .field input,.searchbox .field select{background:#fbfcff}
+.searchbox>.btn{min-width:132px}
+.trust span:before{content:"✓";font-size:13px}
+#categories{margin-bottom:42px}
+.categories{gap:13px}
+.cat{
+ min-height:132px;padding:18px 16px;border-radius:15px;
+ box-shadow:0 3px 12px rgba(20,43,77,.035);
+}
+.cat small{font-size:12px;line-height:1.45}
+.caticon{width:41px;height:41px;border-radius:13px}
+.sectionhead h2{font-size:24px;color:#14243e}
+.sectionhead p{font-size:13px}
+.jobsarea{gap:20px}
+.joblist{gap:13px}
+.jobcard{
+ border:1px solid #e3e9f2;border-radius:16px;padding:20px;
+ box-shadow:0 3px 12px rgba(20,43,77,.045);
+}
+.jobcard:hover{border-color:#b9cbed;box-shadow:0 10px 26px rgba(20,43,77,.09)}
+.companymark{border-radius:14px;background:linear-gradient(145deg,#edf3ff,#e7eefb);color:#2457d6}
+.jobinfo h3{font-size:17px;line-height:1.4;color:#14243e}
+.company{color:#687991}
+.tag{border-radius:8px;background:#f3f6fa;border-color:#edf0f4}
+.tag.eligible{background:#eaf7ef;border-color:#d9f0e2;color:#16734b}
+.jobactions .apply{box-shadow:0 3px 9px rgba(36,87,214,.18)}
+.sidebox{border-radius:16px;box-shadow:0 3px 12px rgba(20,43,77,.045)}
+.results-tools{gap:9px}
+.sort-select{height:40px;background:#fff}
+#clearBtn{min-height:40px}
+.page.active{background:#f5f7fb}
+body.focused-page .page.active{
+ background:linear-gradient(180deg,#edf3ff 0,#f5f7fb 290px,#f5f7fb 100%);
+}
+.pagehead{margin-bottom:24px}
+.pagehead h1{font-weight:850}
+.panel{border-radius:16px;box-shadow:0 3px 14px rgba(20,43,77,.045)}
+.detail .panel{border-radius:17px}
+.detailtop .companymark{width:52px;height:52px;flex-basis:52px}
+footer{background:#fff}
+.foot{line-height:1.8}
+.toast{border-radius:12px}
+.mobile-tabbar{
+ background:rgba(255,255,255,.97);
+ backdrop-filter:blur(16px);
+ border-top:1px solid #e2e8f0;
+ box-shadow:0 -8px 28px rgba(20,43,77,.07);
+}
+.mobile-tabbar a{font-size:10.5px;gap:3px}
+.mobile-tabbar a span{width:29px;height:28px}
+.mobile-tabbar .tab-active{color:#2457d6}
+@media(min-width:851px){
+ .hero{padding-top:68px;padding-bottom:50px}
+ .hero h1{font-size:clamp(48px,5vw,64px)}
+ main{padding-top:50px}
+ .jobcard{padding:22px}
+ .sidebox{top:96px}
+}
+@media(max-width:850px){
+ .nav{height:66px}
+ .hero{padding:36px 0 28px}
+ .hero:after{width:280px;height:280px;right:-160px;bottom:-170px}
+ .categories{gap:10px}
+ .cat{min-height:122px}
+ .jobsarea{gap:14px}
+ .sidebox{border-radius:14px}
+}
+@media(max-width:560px){
+ .nav{height:62px}
+ .brand img{width:138px}
+ .hero{padding:16px 0 23px}
+ .hero .eyebrow{font-size:9px;padding:6px 9px}
+ .hero h1{font-size:36px;line-height:1.08;letter-spacing:-1.8px;margin:13px 0 9px}
+ .hero p{font-size:14px;line-height:1.55;margin-bottom:18px}
+ .searchbox{border-radius:15px;padding:11px;gap:9px}
+ .searchbox>.btn{height:46px;border-radius:10px}
+ .trust{font-size:10px;gap:8px 12px;margin-top:13px}
+ main{padding-top:27px;padding-bottom:55px}
+ .sectionhead h2{font-size:21px}
+ .categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ .cat{min-height:116px;padding:13px;border-radius:13px;font-size:12px}
+ .cat small{font-size:11px}
+ .caticon{width:35px;height:35px;margin-bottom:8px}
+ .jobcard{padding:15px;border-radius:14px}
+ .jobinfo h3{font-size:16px}
+ .jobactions .save,.jobactions .apply{height:42px}
+ .page.active{padding-top:22px}
+ .panel{padding:17px;border-radius:14px}
+ .pagehead h1{font-size:29px}
+ .detail h1{font-size:29px}
+ .mobile-tabbar{height:72px}
+}
+@media(prefers-color-scheme:dark){
+ /* Keep the intended light brand palette consistent across devices. */
+}
+
 </style>
 </head>
 <body>
