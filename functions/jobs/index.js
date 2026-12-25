@@ -1,6 +1,6 @@
 const SITE = "https://jobsyna.pages.dev";
 function esc(value = "") { return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-function plain(value = "") { return String(value).replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\\s+/g," ").trim(); }
+function plain(value = "") { return String(value).replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g," ").trim(); }
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return new Response("Job catalogue is temporarily unavailable.", {status:503});
   const url = new URL(request.url);
