@@ -19,6 +19,7 @@ export async function onRequestGet({ env }) {
   ).all();
 
   const guidePaths = [
+    "/guides/",
     "/guides/remote-customer-service-jobs/",
     "/guides/remote-data-entry-jobs/",
     "/guides/remote-ai-training-jobs/",
