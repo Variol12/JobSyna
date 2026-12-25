@@ -537,6 +537,24 @@ footer{background:#fff}
  /* Keep the intended light brand palette consistent across devices. */
 }
 
+
+/* Oversized JobSyna brand watermark in the hero banner */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:min(78vw,940px);height:min(26vw,290px);min-height:170px;
+ right:-5.5%;top:50%;transform:translateY(-50%);
+ background:url("/logo.svg") center/contain no-repeat;
+ opacity:.085;
+}
+.hero .wrap{position:relative;z-index:1}
+@media(max-width:700px){
+ .hero:before{
+  width:112vw;height:38vw;min-height:125px;
+  right:-39%;top:52%;opacity:.065;
+ }
+}
+
 </style>
 </head>
 <body>
